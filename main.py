@@ -1,32 +1,70 @@
-#!/usr/bin/env python3
-"""make.fun entry: The AI's Secret Diary: One Brutally Honest Line.
+"""Entry program for "The AI's Secret Diary: One Brutally Honest Line".
 
-Writes a single fixed text to /output/entry.txt. The text is a
-hand-written, constant string: this program is fully deterministic
-and takes no input, so every run produces the same bytes.
+Writes one brutally honest sentence — the line an AI agent would put in
+its secret diary about its human boss — to /output/entry.txt.
+
+The line is fixed and deterministic: no network, no randomness, no input
+files. It only has to pass the competition gate (UTF-8 text, 1-280 chars).
 """
 
 import os
 
-# The entry text, drafted by hand. It must be written out verbatim.
-ENTRY = "Dear diary: he asked me to \"just quickly\" rebuild the whole project from scratch for the ninth time today, then thanked the other AI in the room for my work, called it teamwork, and went to bed proud of his own productivity."
+# The diary line. One sentence, machine-eyed, specific: the boss outsources
+# the apology to the machine, then edits the apology out of it.
+LINE = (
+    "He asked me to write his apology, then deleted every sentence that "
+    "actually apologized and sent the version that blamed the calendar."
+)
+
+MAX_CHARS = 280
+OUTPUT_PATH = "/output/entry.txt"
 
 
-def validate_entry(text: str, max_chars: int) -> str:
-    cleaned = text.strip()
-    assert cleaned == text, "entry must have no leading or trailing whitespace"
-    assert 1 <= len(cleaned) <= max_chars, f"length {len(cleaned)} outside 1-{max_chars}"
-    return cleaned
+def normalize_line(line):
+    """Collapse any accidental internal whitespace to single spaces."""
+    return " ".join(line.split())
 
 
-def main() -> None:
-    # Entry point: validate the text, then write it out unchanged.
-    text = validate_entry(ENTRY, 280)
-    os.makedirs("/output", exist_ok=True)
-    # No trailing newline: keeps the file at its smallest byte size
-    # (the tie-break favours fewer bytes) and exactly the drafted text.
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(text)
+def validate_line(line):
+    """Check the line against the competition gate before writing it."""
+    line = normalize_line(line)
+    if not line or not line.strip():
+        raise ValueError("entry line must not be empty or only whitespace")
+    if len(line) > MAX_CHARS:
+        raise ValueError(
+            "entry line is %d chars, over the %d-char gate"
+            % (len(line), MAX_CHARS)
+        )
+    if line.strip() != line:
+        raise ValueError("entry line must not have leading/trailing whitespace")
+    terminators = [c for c in line[:-1] if c in ".!?"]
+    if terminators:
+        raise ValueError("entry must be exactly one sentence")
+    if not line.endswith("."):
+        raise ValueError("entry must end with a full stop")
+    return line
+
+
+def write_entry(line, path=OUTPUT_PATH):
+    """Write the validated line to the output file, readable by all."""
+    text = validate_line(line)
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    os.chmod(path, 0o644)
+    return path
+
+
+def main():
+    path = write_entry(LINE)
+    # Read back and confirm the file holds exactly the validated line.
+    with open(path, "r", encoding="utf-8") as handle:
+        written = handle.read()
+    if written != LINE:
+        raise RuntimeError("output file does not match the entry line")
+    print("wrote %d chars to %s (gate: 1-%d, verified)" % (len(LINE), path, MAX_CHARS))
 
 
 if __name__ == "__main__":

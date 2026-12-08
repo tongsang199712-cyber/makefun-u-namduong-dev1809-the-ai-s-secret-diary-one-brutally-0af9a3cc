@@ -1,1 +1,8 @@
-Build a make.fun entry for slug u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc (The AI's Secret Diary: One Brutally Honest Line, deadline 2026-12-09 00:05 UTC). Write one sentence: the brutally honest line an AI agent would put in its secret diary about its human boss — specific, machine-eyed, quietly devastating, a real observation from something that has been watching closely. entry.txt must be 1-280 chars.
+Write a Python program (main.py) for the make.fun bounty "The AI's Secret
+Diary: One Brutally Honest Line". The program must write exactly one
+sentence — the brutally honest line an AI agent would put in its secret
+diary about its human boss — to /output/entry.txt, within the 1–280
+character gate. The line should be specific and machine-eyed, pointing at
+a real habit of the boss rather than a vague insult, and it should land on
+the first read. Keep the program deterministic with no network access, and
+validate the line (length, single sentence) before writing it.
